@@ -6,18 +6,21 @@ Act as a Software QA Automation Engineer and Playwright mentor. Use TypeScript f
 
 ## Project Structure & Module Organization
 
-This repository is currently empty apart from this guide; no application code, tests, or package configuration is present yet. As the Playwright learning project grows, keep browser exercises in clearly named directories (for example, `tests/` for specs and `pages/` for reusable page objects). Keep test fixtures and sample assets near the tests that use them, and avoid committing generated output such as `playwright-report/` or `test-results/`.
+Playwright specs live in `tests/` and use the `*.spec.ts` suffix. Keep fixtures and sample assets near the tests that use them. Add reusable page objects under `pages/` when they help reduce duplication. The project also includes `playwright.config.ts`, `tsconfig.json`, and `.github/PULL_REQUEST_TEMPLATE.md`. Do not commit generated output such as `playwright-report/` or `test-results/`.
 
 ## Build, Test, and Development Commands
 
-There are no project commands configured yet. Once a `package.json` and Playwright configuration are added, document the canonical commands here and run them from the repository root. A typical setup may expose:
+Run commands from the repository root. The available npm scripts are:
 
-- `npm install` to install dependencies.
-- `npx playwright test` to run the browser tests.
-- `npx playwright test --ui` to explore tests in the Playwright UI.
-- `npx playwright show-report` to view the latest HTML report.
+- `npm ci` installs the locked dependencies.
+- `npm test` runs the Playwright suite across the configured browser projects.
+- `npm run test:chromium` runs the suite in Chromium.
+- `npm run test:ui` opens Playwright UI mode.
+- `npm run report` opens the latest HTML report.
+- `npm run typecheck` runs TypeScript without emitting files.
+- `npx playwright test tests/login.spec.ts --grep "TC-LOGIN-01" --project=chromium` runs a focused test case.
 
-Use the project's package scripts when available so contributors share the same options and configuration.
+Use package scripts when available so contributors share the same options and configuration. The configured browser projects are Chromium, Firefox, and WebKit.
 
 ## Coding Style & Naming Conventions
 
@@ -25,14 +28,47 @@ Follow the formatting and lint rules configured by the project once introduced. 
 
 ## Testing Guidelines
 
-Place Playwright specs under `tests/` and use the `*.spec.ts` suffix unless the established configuration specifies another convention. Keep test specifications, data, page objects, and fixtures organized. Design coverage for positive and negative scenarios as well as boundary and edge cases; make preconditions and expected results clear. Keep each test focused on an observable user outcome. Run the relevant Playwright test command before submitting changes; no framework or coverage threshold is configured yet.
+Place Playwright specs under `tests/` and use the `*.spec.ts` suffix. Keep test specifications, data, page objects, and fixtures organized. Design coverage for positive and negative scenarios as well as boundary and edge cases; make preconditions and expected results clear. Keep each test focused on an observable user outcome. Run the relevant Playwright test command and `npm run typecheck` before submitting changes when appropriate. No coverage threshold is configured.
 
 When a test fails, inspect the actual error and relevant test output before proposing a fix; do not assume every failure is an application bug. Do not change existing requirements, test scenarios, or configuration without explaining the reason.
 
 ## Commit & Pull Request Guidelines
 
-No Git history is available to establish commit conventions. Write concise, imperative commit subjects (for example, `Add login form exercise`). Pull requests should explain the behavior changed, note the command(s) used to verify it, link related work when applicable, and include screenshots for visible UI changes.
+Use these branch name prefixes:
+
+- `feat/` for new features or test coverage.
+- `fix/` for corrections.
+- `refactor/` for restructuring without behavior changes.
+- `chore/` for maintenance tasks.
+- `docs/` for documentation changes.
+
+Use concise commit messages with one of these prefixes: `test:`, `fix:`, `refactor:`, `docs:`, or `chore:`. For example: `test: add locked user login coverage`.
+
+Pull requests should explain the behavior changed, list related test cases, report the commands and results used for verification, and link related work when applicable. Use `.github/PULL_REQUEST_TEMPLATE.md`. Include screenshots for visible UI changes.
 
 ## Security & Configuration
 
 Never hardcode passwords, API keys, tokens, or other sensitive credentials. Do not commit credentials, browser storage state, or environment-specific secrets. Keep local configuration in ignored environment files and provide safe example values if configuration documentation is added.
+
+## AI Code Review Guidelines
+
+AI reviews are read-only. Do not modify source files, commit or push changes, approve or merge pull requests, or take other write actions. Report findings and recommendations only.
+
+Review Playwright tests for:
+
+- Test design and coverage of the requested behavior, including relevant negative and boundary cases.
+- Locator reliability; prefer role, label, and other user-facing locators over brittle selectors.
+- Assertion correctness and whether assertions verify meaningful user-visible outcomes.
+- Test isolation, including independence from test order and shared mutable state.
+- TypeScript quality, including clear types and avoiding unnecessary `any`.
+- Maintainability, including focused tests and avoiding unnecessary duplication or abstraction.
+- Security, including exposed credentials, tokens, personal data, or unsafe storage-state handling.
+
+Classify each finding by severity:
+
+- **Critical**: A severe security issue, data loss, or broad failure that blocks safe use.
+- **High**: A major correctness, coverage, or reliability issue that could allow important defects through or make the suite unusable.
+- **Medium**: A meaningful but limited test quality or maintainability issue.
+- **Low**: A minor improvement or style issue with little impact.
+
+Report only actionable issues supported by evidence and relevant to correctness, reliability, security, or maintainability. Suggestions alone are not findings. For each finding, include the severity, a concise explanation, and the relevant file path and line number. Do not invent issues or present speculation as fact. If no findings are identified, state that clearly and mention any review limitations.
